@@ -53,8 +53,9 @@ pub(crate) enum ShareRefusal {
     SharingTermsRequired,
     /// The prepared item's title or metadata do not hold.
     BadItem,
-    /// The content is not in the bank format.
-    BadContent,
+    /// The content is not in the bank format, or carries questions or
+    /// lesson cards whose origin cannot be shared.
+    BadContent(crate::bank_format::BadContent),
     MediumTooLarge,
     MediaTooLarge,
     UnsupportedMedium,
@@ -204,7 +205,7 @@ impl Prepared {
             Kind::Bank => ItemType::Bank,
             Kind::Path => ItemType::Path,
         };
-        crate::bank_format::check(kind, &self.content).map_err(|_| ShareRefusal::BadContent)?;
+        crate::bank_format::check(kind, &self.content).map_err(ShareRefusal::BadContent)?;
         let media = self
             .media
             .iter()

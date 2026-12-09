@@ -40,6 +40,7 @@ async fn the_service_serves_the_fixtures_and_family_servers_refuse_the_refused_o
         .await
         .unwrap();
     let mut with_picture = verbs("Irregular verbs, part 1");
+    with_picture.content["questions"][0]["prompt"]["picture"] = json!(PIXEL);
     with_picture.media = vec![pixel()];
     library
         .publish_version(with_picture, at("2026-11-26T09:00:00Z"))
@@ -154,4 +155,27 @@ async fn the_service_serves_the_fixtures_and_family_servers_refuse_the_refused_o
         mismatches.is_empty(),
         "fixtures out of date (UPDATE_FIXTURES=1 writes them): {mismatches:?}"
     );
+}
+
+#[test]
+fn the_fixtures_shared_banks_are_in_the_bank_format() {
+    let items = fixtures().join("served").join("items");
+    let mut checked = 0;
+    for item in std::fs::read_dir(items).unwrap() {
+        for version in std::fs::read_dir(item.unwrap().path()).unwrap() {
+            let path = version.unwrap().path();
+            let document: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+            let payload: Value =
+                serde_json::from_str(document["payload"].as_str().unwrap()).unwrap();
+            assert_eq!(payload["type"], "bank", "{}", path.display());
+            assert_eq!(
+                library::bank_format::check(library::ItemType::Bank, &payload["content"]),
+                Ok(()),
+                "{}",
+                path.display()
+            );
+            checked += 1;
+        }
+    }
+    assert_eq!(checked, 3);
 }

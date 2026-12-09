@@ -336,9 +336,9 @@ async fn suggestions_follow_their_question_into_the_latest_version_until_accepte
     // Version 2 accepts "goed", asks about 'see' first and no longer about 'go' twice.
     let mut version = verbs("Irregular verbs");
     version.item = item.clone();
-    version.content = json!({"questions": [
-        {"type": "typed", "prompt": "Past of 'see'", "answers": ["saw"]},
-        {"type": "typed", "prompt": "Past of 'go'", "answers": ["went", "goed"]}
+    version.content = json!({"version": 1, "title": "Irregular verbs", "questions": [
+        {"type": "typed_answer", "id": "see", "prompt": {"text": "Past of 'see'"}, "answers": ["saw"]},
+        {"type": "typed_answer", "id": "go", "prompt": {"text": "Past of 'go'"}, "answers": ["went", "goed"]}
     ]});
     library
         .publish_version(version, at("2026-11-28T10:00:00Z"))

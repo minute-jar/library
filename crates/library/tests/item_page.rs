@@ -18,10 +18,12 @@ async fn two_versions() -> library::Library {
         .unwrap();
     let mut second = verbs("Irregular verbs, part 1");
     second.content = json!({
+        "version": 1,
+        "title": "Irregular verbs, part 1",
         "questions": [
-            {"type": "typed", "prompt": "Past of 'go'", "answers": ["went"], "picture": PIXEL}
+            {"type": "typed_answer", "id": "go", "prompt": {"text": "Past of 'go'", "picture": PIXEL}, "answers": ["went"]}
         ],
-        "lessons": [{"title": "Strong verbs", "text": "Their vowel changes."}]
+        "lessons": [{"id": "strong-verbs", "title": "Strong verbs", "cards": [{"text": "Their vowel changes."}]}]
     });
     second.media = vec![pixel()];
     library
@@ -63,10 +65,12 @@ async fn the_item_page_shows_the_latest_version_with_its_content_and_every_versi
             "signals": {"families": 0, "ratings": [0, 0, 0, 0, 0]},
             "published_at": "2026-11-22T10:00:00Z",
             "content": {
+                "version": 1,
+                "title": "Irregular verbs, part 1",
                 "questions": [
-                    {"type": "typed", "prompt": "Past of 'go'", "answers": ["went"], "picture": PIXEL}
+                    {"type": "typed_answer", "id": "go", "prompt": {"text": "Past of 'go'", "picture": PIXEL}, "answers": ["went"]}
                 ],
-                "lessons": [{"title": "Strong verbs", "text": "Their vowel changes."}]
+                "lessons": [{"id": "strong-verbs", "title": "Strong verbs", "cards": [{"text": "Their vowel changes."}]}]
             },
             "media": [{"digest": PIXEL, "type": "image/png", "size": 70}],
             "editorial": null,

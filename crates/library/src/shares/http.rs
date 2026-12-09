@@ -16,6 +16,7 @@ use super::{Desk, Prepared, SHARES_PER_DAY, SHARING_TERMS, Share, ShareOutcome, 
 use crate::accounts::Session;
 use crate::accounts::http::{Refusal, signed_in};
 use crate::answers::private as answer;
+use crate::bank_format::{BadContent, Unshareable};
 use crate::contract::time;
 use crate::moderation::{Appeal, AppealError, Appellant};
 use crate::{Library, Outcome};
@@ -75,7 +76,9 @@ impl IntoResponse for Refused {
                 ShareRefusal::ReadingRequired => (StatusCode::BAD_REQUEST, "reading_required"),
                 ShareRefusal::BadReading => (StatusCode::BAD_REQUEST, "bad_reading"),
                 ShareRefusal::BadItem => (StatusCode::BAD_REQUEST, "bad_item"),
-                ShareRefusal::BadContent => (StatusCode::BAD_REQUEST, "bad_content"),
+                ShareRefusal::BadContent(bad) => {
+                    return answer(StatusCode::BAD_REQUEST, bad_content(bad));
+                }
                 ShareRefusal::MediumTooLarge => (StatusCode::BAD_REQUEST, "medium_too_large"),
                 ShareRefusal::MediaTooLarge => (StatusCode::BAD_REQUEST, "media_too_large"),
                 ShareRefusal::UnsupportedMedium => (StatusCode::BAD_REQUEST, "unsupported_medium"),
@@ -93,6 +96,32 @@ impl IntoResponse for Refused {
             },
         };
         answer(status, json!({"error": error}))
+    }
+}
+
+/// The answer to content that cannot be shared: where and why it is not
+/// in the bank format, or which origins cannot be shared.
+fn bad_content(bad: BadContent) -> Value {
+    match bad {
+        BadContent::Format { at, reason } => {
+            json!({"error": "bad_content", "at": at, "reason": reason})
+        }
+        BadContent::Origins(unshareable) => {
+            let origins: Vec<Value> = unshareable
+                .into_iter()
+                .map(|found| match found {
+                    Unshareable::Question { question, origin } => {
+                        json!({"question": question, "origin": origin.code()})
+                    }
+                    Unshareable::Card {
+                        lesson,
+                        card,
+                        origin,
+                    } => json!({"lesson": lesson, "card": card, "origin": origin.code()}),
+                })
+                .collect();
+            json!({"error": "origin_not_shareable", "origins": origins})
+        }
     }
 }
 
