@@ -55,11 +55,27 @@ export const verbsPage: ItemPage = {
 	...verbs,
 	signals: { families: 3, ratings: [0, 0, 1, 0, 2] },
 	content: {
+		version: 1,
+		title: 'Irregular verbs, part 1',
 		questions: [
-			{ type: 'typed', prompt: "Past of 'go'", answers: ['went'] },
-			{ type: 'choice', prompt: "Past of 'see'", choices: ['saw', 'seed'], answers: ['saw'] }
+			{ type: 'typed_answer', id: 'go', prompt: { text: "Past of 'go'" }, answers: ['went'] },
+			{
+				type: 'multiple_choice',
+				id: 'see',
+				prompt: { text: "Past of 'see'" },
+				choices: [{ text: 'saw', correct: true }, { text: 'seed' }]
+			}
 		],
-		lessons: [{ title: 'Strong verbs', text: 'Their vowel changes in the past.' }]
+		lessons: [
+			{
+				id: 'strong-verbs',
+				title: 'Strong verbs',
+				cards: [
+					{ text: 'Their vowel changes in the past.', example: 'sing, sang, sung' },
+					{ text: 'Learn them by heart.' }
+				]
+			}
+		]
 	},
 	media: [],
 	editorial: null,
@@ -79,7 +95,13 @@ export const moreVerbs: ItemPage = {
 	author: { pseudonym: 'Lark', editorial: false },
 	derived_from: { item: verbs.item, version: 1, pseudonym: 'Owl' },
 	published_at: '2026-11-24T08:00:00Z',
-	content: { questions: [{ type: 'typed', prompt: "Past of 'run'", answers: ['ran'] }] },
+	content: {
+		version: 1,
+		title: 'More irregular verbs',
+		questions: [
+			{ type: 'typed_answer', id: 'run', prompt: { text: "Past of 'run'" }, answers: ['ran'] }
+		]
+	},
 	media: [],
 	editorial: null,
 	versions: [{ version: 1, published_at: '2026-11-24T08:00:00Z' }]
@@ -88,7 +110,13 @@ export const moreVerbs: ItemPage = {
 /** The item page of the fractions, shared by the editorial account. */
 export const fractionsPage: ItemPage = {
 	...fractions,
-	content: { questions: [{ type: 'typed', prompt: 'Simplifier 2/4', answers: ['1/2'] }] },
+	content: {
+		version: 1,
+		title: 'Les fractions, CM1',
+		questions: [
+			{ type: 'expression', id: 'simplifier', prompt: { text: 'Simplifier 2/4' }, answer: '1/2' }
+		]
+	},
 	media: [],
 	editorial: {
 		ai_generated: true,

@@ -9,7 +9,11 @@ test('a visitor opens an item from the catalogue and downloads it as a file', as
 	await expect(page).toHaveURL(/\/items\/0123456789abcdef0123456789abcdef$/);
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Irregular verbs, part 1');
 	await expect(page.getByText("Past of 'go'")).toBeVisible();
+	await expect(page.getByText('Choices: saw, seed')).toBeVisible();
+	await expect(page.getByText('Answers: saw')).toBeVisible();
 	await expect(page.getByText('Strong verbs')).toBeVisible();
+	await expect(page.getByText('Their vowel changes in the past.')).toBeVisible();
+	await expect(page.getByText('sing, sang, sung')).toBeVisible();
 	await expect(page.getByText('Learnt in a week.')).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Download version 1 as a file' })).toBeVisible();
 

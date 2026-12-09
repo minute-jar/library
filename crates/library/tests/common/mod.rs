@@ -196,7 +196,7 @@ pub fn verbs(title: &str) -> NewVersion {
                 topic: "Verb forms".into(),
             }),
         },
-        content: json!({"questions": [{"type": "typed", "prompt": "Past of 'go'", "answers": ["went"]}]}),
+        content: json!({"version": 1, "title": "Irregular verbs", "questions": [{"type": "typed_answer", "id": "go", "prompt": {"text": "Past of 'go'"}, "answers": ["went"]}]}),
         media: vec![],
     }
 }
@@ -219,7 +219,7 @@ pub fn fractions() -> NewVersion {
             description: "Comparer et ranger des fractions simples.".into(),
             curriculum: None,
         },
-        content: json!({"questions": []}),
+        content: json!({"version": 1, "title": "Les fractions", "questions": [{"type": "numeric", "id": "half", "prompt": {"text": "1/2 = ?"}, "answer": 0.5}]}),
         media: vec![],
     }
 }

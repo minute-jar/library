@@ -162,13 +162,18 @@ pub fn prepared(title: &str) -> Value {
             "description": "The fifty most common irregular verbs.",
             "curriculum": {"country": "GB", "year": "Year 5", "topic": "Verb forms"}
         },
-        "content": {"questions": [
-            {"type": "typed", "prompt": "Past of 'go'", "answers": ["went"]},
-            {"type": "typed", "prompt": "Past of 'see'", "answers": ["saw"]}
-        ]},
+        "content": verbs_bank(),
         "media": [],
         "sharing_terms": TERMS
     })
+}
+
+/// A bank of two questions in the bank format.
+pub fn verbs_bank() -> Value {
+    json!({"version": 1, "title": "Irregular verbs", "questions": [
+        {"type": "typed_answer", "id": "go", "prompt": {"text": "Past of 'go'"}, "answers": ["went"]},
+        {"type": "typed_answer", "id": "see", "prompt": {"text": "Past of 'see'"}, "answers": ["saw"]}
+    ]})
 }
 
 /// The same without accepting the sharing terms again.

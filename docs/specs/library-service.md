@@ -155,4 +155,4 @@ Words such as "random identifier" or "noised totals" appear only behind "Learn m
 ## Further Notes
 
 - Step 1: website, index, items, withdrawals, accounts, sharing terms, AI review, moderation, ratings, comments, profiles, editorial account, seeding in English and French. Step 2: contributions and their results, the Contributor programme, further languages.
-- The technical stack is settled in ADR-0003 to ADR-0007; the wire format of the interface is `docs/specs/interface-v1.md`, proposed to the main repository as version 1 of its contract, and the bank format's JSON Schema comes from the main repository.
+- The technical stack is settled in ADR-0003 to ADR-0007; the wire format of the interface is `docs/specs/interface-v1.md`, proposed to the main repository as version 1 of its contract, and the bank format's JSON Schema comes from the main repository, copied unchanged from a given commit into `crates/library/schemas/` so that the service builds and is tested offline (`crates/library/src/bank_format.rs` names the commit).

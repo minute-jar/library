@@ -278,7 +278,7 @@ async fn standing(pool: &PgPool, item: &str) -> Result<Option<Standing>, Suggest
             QuestionSuggestions {
                 question,
                 prompt: question_of(&content, question)
-                    .and_then(|asked| asked["prompt"].as_str())
+                    .and_then(|asked| asked["prompt"]["text"].as_str())
                     .map(str::to_string),
                 answers,
             }

@@ -367,11 +367,9 @@ async fn the_quota_of_shares_per_day_is_explained_when_reached() {
 }
 
 #[tokio::test]
-async fn content_outside_the_bank_format_is_refused_before_the_review() {
+async fn a_prepared_item_that_does_not_hold_is_refused_before_the_review() {
     let sharing = with_sharing().await;
     let session = sharing.author(SUBJECT, "Owl").await;
-    let mut not_a_bank = prepared("Verbs");
-    not_a_bank["content"] = json!("a text");
     let no_title = prepared("  ");
     let mut ages = prepared("Verbs");
     ages["metadata"]["ages"] = json!({"min": 12, "max": 9});
@@ -379,7 +377,6 @@ async fn content_outside_the_bank_format_is_refused_before_the_review() {
     unknown_field["author"] = json!({"pseudonym": "Someone else"});
 
     let refusals = [
-        (not_a_bank, "bad_content"),
         (no_title, "bad_item"),
         (ages, "bad_item"),
         (unknown_field, "bad_request"),
@@ -389,6 +386,138 @@ async fn content_outside_the_bank_format_is_refused_before_the_review() {
         assert_eq!(refused.status, StatusCode::BAD_REQUEST, "{error}");
         assert_eq!(refused.json(), json!({"error": error}));
     }
+    assert!(sharing.review_provider.asked().is_empty());
+}
+
+#[tokio::test]
+async fn a_bank_outside_the_bank_format_is_refused_with_where_and_why_before_the_review() {
+    let sharing = with_sharing().await;
+    let session = sharing.author(SUBJECT, "Owl").await;
+    let with_content = |content: serde_json::Value| {
+        let mut body = prepared("Verbs");
+        body["content"] = content;
+        body
+    };
+    let mut two_correct = verbs_bank();
+    two_correct["questions"][1] = json!({
+        "type": "multiple_choice", "id": "see", "prompt": {"text": "Past of 'see'"},
+        "choices": [{"text": "saw", "correct": true}, {"text": "seen", "correct": true}]
+    });
+    let mut unknown_type = verbs_bank();
+    unknown_type["questions"][0]["type"] = json!("typed");
+    let mut no_version = verbs_bank();
+    no_version.as_object_mut().unwrap().remove("version");
+    let mut blank_answer = verbs_bank();
+    blank_answer["questions"][1]["answers"] = json!(["  "]);
+
+    let refusals = [
+        (json!("a text"), ""),
+        (no_version, ""),
+        (unknown_type, "/questions/0"),
+        (two_correct, "/questions/1"),
+        (blank_answer, "/questions/1"),
+    ];
+    for (content, at) in refusals {
+        let refused = sharing.share(&session, with_content(content)).await;
+        assert_eq!(
+            refused.status,
+            StatusCode::BAD_REQUEST,
+            "{}",
+            text(&refused)
+        );
+        let answer = refused.json();
+        assert_eq!(answer["error"], "bad_content", "{answer}");
+        assert_eq!(answer["at"], at, "{answer}");
+        assert!(
+            answer["reason"]
+                .as_str()
+                .is_some_and(|reason| !reason.is_empty()),
+            "{answer}"
+        );
+    }
+    assert!(sharing.review_provider.asked().is_empty());
+}
+
+#[tokio::test]
+async fn questions_and_lesson_cards_whose_origin_cannot_be_shared_are_refused_with_it() {
+    let sharing = with_sharing().await;
+    let session = sharing.author(SUBJECT, "Owl").await;
+    let mut body = prepared("Verbs");
+    body["content"]["questions"][1]["origin"] = json!({"kind": "generated_from_a_document"});
+    body["content"]["lessons"] = json!([{
+        "id": "strong-verbs", "title": "Strong verbs", "cards": [
+            {"text": "Their vowel changes.", "origin": {"kind": "written_in_the_editor"}},
+            {"text": "Sing, sang, sung.", "origin": {"kind": "made_by_a_child"}}
+        ]
+    }]);
+
+    let refused = sharing.share(&session, body).await;
+
+    assert_eq!(
+        refused.status,
+        StatusCode::BAD_REQUEST,
+        "{}",
+        text(&refused)
+    );
+    assert_eq!(
+        refused.json(),
+        json!({"error": "origin_not_shareable", "origins": [
+            {"question": 2, "origin": "generated_from_a_document"},
+            {"lesson": 1, "card": 2, "origin": "made_by_a_child"}
+        ]})
+    );
+    assert!(sharing.review_provider.asked().is_empty());
+}
+
+#[tokio::test]
+async fn a_shared_bank_keeps_the_shareable_origins_of_its_questions_and_cards() {
+    let sharing = with_sharing().await;
+    let session = sharing.author(SUBJECT, "Owl").await;
+    let mut body = prepared("Verbs");
+    let origins = [
+        json!({"kind": "written_in_the_editor"}),
+        json!({"kind": "imported_from_a_file", "format": "csv", "file_name": "verbs.csv"}),
+    ];
+    body["content"]["questions"][0]["origin"] = origins[0].clone();
+    body["content"]["questions"][1]["origin"] = origins[1].clone();
+    body["content"]["lessons"] = json!([{
+        "id": "strong-verbs", "title": "Strong verbs", "cards": [
+            {"text": "Their vowel changes.", "origin": {"kind": "generated_from_a_topic"}},
+            {"text": "Go, went, gone.", "origin": {"kind": "imported_from_a_library", "item": "0123456789abcdef0123456789abcdef", "version": 3}}
+        ]
+    }]);
+
+    let shared = sharing.share(&session, body.clone()).await;
+
+    assert_eq!(shared.status, StatusCode::CREATED, "{}", text(&shared));
+    let item = shared.json()["item"].as_str().unwrap().to_string();
+    let version = fetch_verified(
+        &sharing.library,
+        &format!("/v1/items/{item}/versions/1"),
+        Kind::Item,
+    )
+    .await;
+    assert_eq!(version["content"], body["content"]);
+}
+
+#[tokio::test]
+async fn an_origin_of_an_unknown_kind_is_outside_the_bank_format() {
+    let sharing = with_sharing().await;
+    let session = sharing.author(SUBJECT, "Owl").await;
+    let mut body = prepared("Verbs");
+    body["content"]["questions"][1]["origin"] = json!({"kind": "found_somewhere"});
+
+    let refused = sharing.share(&session, body).await;
+
+    assert_eq!(
+        refused.status,
+        StatusCode::BAD_REQUEST,
+        "{}",
+        text(&refused)
+    );
+    let answer = refused.json();
+    assert_eq!(answer["error"], "bad_content");
+    assert_eq!(answer["at"], "/questions/1/origin");
     assert!(sharing.review_provider.asked().is_empty());
 }
 

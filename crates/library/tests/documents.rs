@@ -43,7 +43,7 @@ async fn a_published_version_is_served_as_a_signed_shared_item() {
                 "curriculum": {"country": "GB", "year": "Year 5", "topic": "Verb forms"}
             },
             "published_at": "2026-11-20T18:00:00Z",
-            "content": {"questions": [{"type": "typed", "prompt": "Past of 'go'", "answers": ["went"]}]},
+            "content": {"version": 1, "title": "Irregular verbs", "questions": [{"type": "typed_answer", "id": "go", "prompt": {"text": "Past of 'go'"}, "answers": ["went"]}]},
             "media": []
         })
     );

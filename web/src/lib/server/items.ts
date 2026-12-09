@@ -4,24 +4,12 @@
 
 import { LIBRARY_API } from '$app/env/private';
 import type { Entry } from './catalogue.ts';
-
-/** A question, in the bank format; only what the page shows is named. */
-export type Question = {
-	type: string;
-	prompt: string;
-	answers?: string[];
-	choices?: string[];
-	explanation?: string;
-	/** The digest of a picture listed in `media`. */
-	picture?: string;
-	[field: string]: unknown;
-};
-
-export type Lesson = { title?: string; text: string; [field: string]: unknown };
+import type { Lesson, Question } from '../bank.ts';
 
 /** Where the content comes from: a curriculum, a work, a page. */
 export type Source = string | { title: string; url?: string };
 
+/** A bank in the bank format (`#lib/bank.ts`), or a learning path. */
 export type Content = {
 	questions?: Question[];
 	lessons?: Lesson[];
