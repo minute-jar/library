@@ -57,7 +57,18 @@ export const heldShare: HeldReviewCase = {
 	findings: 'Question 2 may name a school.',
 	type: 'bank',
 	metadata: { language: 'en-GB', subject: 'geography', description: 'Forty capitals.' },
-	content: { questions: [{ type: 'typed', prompt: 'Capital of Spain', answers: ['Madrid'] }] },
+	content: {
+		version: 1,
+		title: 'Capitals of Europe',
+		questions: [
+			{
+				type: 'typed_answer',
+				id: 'spain',
+				prompt: { text: 'Capital of Spain' },
+				answers: ['Madrid']
+			}
+		]
+	},
 	received_at: '2026-11-26T14:00:00Z',
 	due_at: '2026-11-28T14:00:00Z'
 };

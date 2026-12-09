@@ -6,6 +6,7 @@
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import type { Source } from '#lib/server/items.ts';
+	import { shownLesson, shownQuestion } from '#lib/bank.ts';
 	import { REPORT_REASONS } from '#lib/report-reasons.ts';
 	import { reasonWord } from '#lib/moderation-words.ts';
 	import type { PageProps } from './$types';
@@ -155,7 +156,7 @@
 		<section class="grid gap-3" lang={item.metadata.language}>
 			<h2 class="text-xl font-semibold" lang={getLocale()}>{m.item_questions()}</h2>
 			<ol class="grid list-decimal gap-3 pl-6">
-				{#each item.content.questions as question, i (i)}
+				{#each item.content.questions.map(shownQuestion) as question, i (i)}
 					<li>
 						<p>{question.prompt}</p>
 						{#if question.choices?.length}
@@ -180,10 +181,19 @@
 	{#if item.content.lessons?.length}
 		<section class="grid gap-3" lang={item.metadata.language}>
 			<h2 class="text-xl font-semibold" lang={getLocale()}>{m.item_lessons()}</h2>
-			{#each item.content.lessons as lesson, i (i)}
-				<div>
-					{#if lesson.title}<h3 class="font-medium">{lesson.title}</h3>{/if}
-					<p class="whitespace-pre-line">{lesson.text}</p>
+			{#each item.content.lessons.map(shownLesson) as lesson, i (i)}
+				<div class="grid gap-2">
+					<h3 class="font-medium">{lesson.title}</h3>
+					<ol class="grid list-decimal gap-2 pl-6">
+						{#each lesson.cards as card, c (c)}
+							<li>
+								<p class="whitespace-pre-line">{card.text}</p>
+								{#if card.example}
+									<p class="text-sm text-muted-foreground">{card.example}</p>
+								{/if}
+							</li>
+						{/each}
+					</ol>
 				</div>
 			{/each}
 		</section>
